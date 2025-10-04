@@ -1,0 +1,822 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+:root {
+    /* Game Boy Style Color Palette */
+    --gb-darkest: #0f380f;
+    --gb-dark: #306230;
+    --gb-light: #8bac0f;
+    --gb-lightest: #9bbc0f;
+    
+    /* Autumn accents */
+    --autumn-brown: #654321;
+    --autumn-orange: #CC7722;
+    --warm-beige: #F5E6D3;
+    
+    /* UI Colors */
+    --ui-bg: #0f380f;
+    --ui-border: #306230;
+    --ui-text: #9bbc0f;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Press Start 2P', cursive;
+    background: var(--ui-bg);
+    color: var(--ui-text);
+    overflow: hidden;
+    font-size: 12px;
+    image-rendering: pixelated;
+}
+
+.game-container {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+    background: var(--ui-bg);
+}
+
+.game-header {
+    background: var(--ui-bg);
+    padding: 8px;
+    text-align: center;
+    border-bottom: 3px solid var(--ui-border);
+}
+
+.game-header h1 {
+    font-size: 12px;
+    color: var(--ui-text);
+}
+
+.rpg-game-screen {
+    width: 100%;
+    height: calc(100vh - 50px);
+    position: relative;
+    overflow: hidden;
+}
+
+.game-world {
+    width: 100%;
+    height: 70%;
+    position: relative;
+    overflow: hidden;
+    background: var(--gb-light);
+    border: 3px solid var(--ui-border);
+}
+
+.map {
+    width: 800px;
+    height: 600px;
+    position: relative;
+    background-color: var(--gb-light);
+    background-image: 
+        repeating-linear-gradient(0deg, var(--gb-lightest) 0px, var(--gb-lightest) 2px, transparent 2px, transparent 32px),
+        repeating-linear-gradient(90deg, var(--gb-lightest) 0px, var(--gb-lightest) 2px, transparent 2px, transparent 32px);
+    background-size: 32px 32px;
+}
+
+/* Buildings - Pixel Art Style */
+.building {
+    position: absolute;
+    z-index: 10;
+}
+
+.building-sprite {
+    width: 64px;
+    height: 64px;
+    position: relative;
+    image-rendering: pixelated;
+}
+
+/* Market Building */
+.market-sprite {
+    background: var(--gb-darkest);
+    border: 2px solid var(--ui-border);
+    position: relative;
+}
+
+.market-sprite::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    width: 44px;
+    height: 24px;
+    background: var(--warm-beige);
+    border: 1px solid var(--gb-darkest);
+}
+
+.market-sprite::after {
+    content: '';
+    position: absolute;
+    bottom: 2px;
+    left: 24px;
+    width: 16px;
+    height: 20px;
+    background: var(--autumn-brown);
+    border: 1px solid var(--gb-darkest);
+}
+
+/* Luke's Diner */
+.diner-sprite {
+    background: var(--autumn-brown);
+    border: 2px solid var(--ui-border);
+    position: relative;
+}
+
+.diner-sprite::before {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    width: 48px;
+    height: 16px;
+    background: var(--warm-beige);
+    border: 1px solid var(--gb-darkest);
+}
+
+.diner-sprite::after {
+    content: '';
+    position: absolute;
+    bottom: 2px;
+    left: 24px;
+    width: 16px;
+    height: 20px;
+    background: var(--gb-darkest);
+    border: 1px solid var(--ui-border);
+}
+
+/* Town Gazebo */
+.gazebo-sprite {
+    background: var(--warm-beige);
+    border: 2px solid var(--ui-border);
+    border-radius: 50%;
+    position: relative;
+}
+
+.gazebo-sprite::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 8px;
+    height: 8px;
+    background: var(--gb-darkest);
+    border-radius: 50%;
+}
+
+/* Apple Orchard */
+.orchard-sprite {
+    background: var(--gb-dark);
+    border: 2px solid var(--ui-border);
+    position: relative;
+}
+
+.orchard-sprite::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    width: 12px;
+    height: 12px;
+    background: var(--gb-lightest);
+    border-radius: 50%;
+}
+
+.orchard-sprite::after {
+    content: '';
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 12px;
+    height: 12px;
+    background: var(--gb-lightest);
+    border-radius: 50%;
+}
+
+.building-label {
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--ui-bg);
+    color: var(--ui-text);
+    padding: 2px 6px;
+    border: 2px solid var(--ui-border);
+    font-size: 8px;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.building:hover .building-label {
+    opacity: 1;
+}
+
+/* Trees - Pixel Art */
+.decoration {
+    position: absolute;
+    z-index: 5;
+}
+
+.decoration.tree {
+    width: 32px;
+    height: 32px;
+    background: var(--gb-dark);
+    border: 2px solid var(--gb-darkest);
+    border-radius: 50%;
+    position: relative;
+}
+
+.decoration.tree::before {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 8px;
+    height: 12px;
+    background: var(--autumn-brown);
+    border: 1px solid var(--gb-darkest);
+}
+
+.decoration.leaves {
+    width: 16px;
+    height: 16px;
+    background: var(--autumn-orange);
+    border: 1px solid var(--gb-darkest);
+    border-radius: 2px;
+    animation: leaf-sway 3s ease-in-out infinite;
+}
+
+@keyframes leaf-sway {
+    0%, 100% { transform: rotate(-5deg); }
+    50% { transform: rotate(5deg); }
+}
+
+/* Player Character - Pixel Art */
+.player {
+    position: absolute;
+    left: 250px;
+    top: 200px;
+    z-index: 15;
+    transition: all 0.2s ease;
+}
+
+.player-sprite {
+    width: 24px;
+    height: 24px;
+    background: var(--warm-beige);
+    border: 2px solid var(--gb-darkest);
+    position: relative;
+    image-rendering: pixelated;
+}
+
+/* Rory sprite design */
+.rory-sprite::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 8px;
+    background: var(--autumn-brown);
+    border-bottom: 1px solid var(--gb-darkest);
+}
+
+.rory-sprite::after {
+    content: '';
+    position: absolute;
+    bottom: 2px;
+    left: 4px;
+    width: 12px;
+    height: 8px;
+    background: var(--gb-dark);
+}
+
+.player.walking {
+    animation: walk-bounce 0.4s ease-in-out infinite;
+}
+
+@keyframes walk-bounce {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-2px); }
+}
+
+/* RPG UI */
+.rpg-ui {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 30%;
+    background: var(--ui-bg);
+    border-top: 3px solid var(--ui-border);
+}
+
+/* Dialogue System */
+.dialogue-container {
+    position: absolute;
+    bottom: 40px;
+    left: 20px;
+    right: 20px;
+    z-index: 100;
+}
+
+.dialogue-box {
+    background: var(--ui-bg);
+    border: 3px solid var(--ui-border);
+    padding: 16px;
+    display: flex;
+    gap: 16px;
+    min-height: 120px;
+}
+
+.dialogue-portrait {
+    width: 64px;
+    height: 64px;
+    border: 2px solid var(--ui-border);
+    flex-shrink: 0;
+    background-size: cover;
+    background-position: center;
+    image-rendering: pixelated;
+    position: relative;
+}
+
+/* Character portraits - pixel art style */
+.dialogue-portrait.lorelai {
+    background: var(--warm-beige);
+}
+
+.dialogue-portrait.lorelai::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    width: 44px;
+    height: 16px;
+    background: var(--autumn-brown);
+    border: 1px solid var(--gb-darkest);
+}
+
+.dialogue-portrait.jackson {
+    background: var(--gb-light);
+}
+
+.dialogue-portrait.jackson::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    width: 44px;
+    height: 16px;
+    background: var(--autumn-brown);
+    border: 1px solid var(--gb-darkest);
+}
+
+.dialogue-portrait.taylor {
+    background: var(--warm-beige);
+}
+
+.dialogue-portrait.taylor::before {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    width: 48px;
+    height: 20px;
+    background: var(--gb-darkest);
+    border: 1px solid var(--ui-border);
+}
+
+.dialogue-portrait.luke {
+    background: var(--autumn-brown);
+}
+
+.dialogue-portrait.luke::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    width: 44px;
+    height: 16px;
+    background: var(--gb-darkest);
+    border: 1px solid var(--ui-border);
+}
+
+.dialogue-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.dialogue-speaker {
+    color: var(--ui-text);
+    font-size: 10px;
+    text-transform: uppercase;
+}
+
+.dialogue-text {
+    color: var(--ui-text);
+    line-height: 1.4;
+    font-size: 10px;
+    flex: 1;
+}
+
+.dialogue-continue {
+    position: absolute;
+    bottom: 8px;
+    right: 16px;
+    color: var(--ui-text);
+    font-size: 12px;
+    animation: blink 1s infinite;
+}
+
+@keyframes blink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0; }
+}
+
+/* Menu System */
+.menu-container {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 90;
+}
+
+.menu-box {
+    background: var(--ui-bg);
+    border: 3px solid var(--ui-border);
+    padding: 16px;
+    min-width: 200px;
+}
+
+.menu-title {
+    color: var(--ui-text);
+    font-size: 12px;
+    margin-bottom: 12px;
+    text-align: center;
+    border-bottom: 2px solid var(--ui-border);
+    padding-bottom: 8px;
+}
+
+.menu-items {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.menu-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px;
+    border: 2px solid var(--ui-border);
+    background: var(--gb-darkest);
+}
+
+.item-icon {
+    width: 16px;
+    height: 16px;
+    background: var(--gb-light);
+    border: 1px solid var(--ui-border);
+    flex-shrink: 0;
+}
+
+/* Item icons - pixel art */
+.item-icon.apple {
+    background: var(--autumn-orange);
+    border-radius: 50%;
+}
+
+.item-icon.flour {
+    background: var(--warm-beige);
+}
+
+.item-icon.cider {
+    background: var(--autumn-brown);
+}
+
+.item-name {
+    flex: 1;
+    font-size: 8px;
+    color: var(--ui-text);
+}
+
+.item-status {
+    font-size: 8px;
+    padding: 2px 6px;
+}
+
+.item-status.missing {
+    background: var(--gb-darkest);
+    color: var(--ui-text);
+}
+
+.item-status.collected {
+    background: var(--gb-light);
+    color: var(--gb-darkest);
+}
+
+.menu-close {
+    text-align: center;
+    font-size: 8px;
+    color: var(--ui-text);
+    margin-top: 12px;
+    border-top: 2px solid var(--ui-border);
+    padding-top: 8px;
+}
+
+/* Controls */
+.controls-hint {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.control-item {
+    background: var(--ui-bg);
+    border: 2px solid var(--ui-border);
+    padding: 4px 8px;
+    font-size: 8px;
+    color: var(--ui-text);
+}
+
+/* Modals */
+.intro-modal, .victory-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(15, 56, 15, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.intro-content, .victory-content {
+    background: var(--ui-bg);
+    border: 4px solid var(--ui-border);
+    padding: 32px;
+    max-width: 500px;
+    text-align: center;
+}
+
+.intro-content h2, .victory-content h2 {
+    color: var(--ui-text);
+    font-size: 16px;
+    margin-bottom: 20px;
+}
+
+.intro-text, .victory-text {
+    color: var(--ui-text);
+    font-size: 10px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.intro-text ul {
+    text-align: left;
+    margin: 16px 0;
+}
+
+.intro-text li {
+    margin: 8px 0;
+    list-style: none;
+    padding-left: 20px;
+    position: relative;
+}
+
+.intro-text li::before {
+    content: '•';
+    position: absolute;
+    left: 0;
+    color: var(--ui-text);
+}
+
+.lorelai-quote {
+    background: var(--gb-darkest);
+    border: 2px solid var(--ui-border);
+    padding: 16px;
+    margin: 20px 0;
+    font-style: italic;
+    color: var(--ui-text);
+    font-size: 9px;
+    line-height: 1.4;
+}
+
+.start-game-btn, .play-again-btn {
+    background: var(--gb-light);
+    border: 3px solid var(--ui-border);
+    color: var(--gb-darkest);
+    padding: 12px 24px;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.start-game-btn:hover, .play-again-btn:hover {
+    background: var(--ui-text);
+}
+
+.start-game-btn:active, .play-again-btn:active {
+    background: var(--gb-darkest);
+    color: var(--ui-text);
+}
+
+/* Room transitions */
+.room-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--gb-light);
+    z-index: 50;
+    display: none;
+}
+
+.room-interior {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    background: var(--gb-dark);
+    border: 3px solid var(--ui-border);
+}
+
+/* Door sprites */
+.door {
+    position: absolute;
+    width: 24px;
+    height: 32px;
+    background: var(--autumn-brown);
+    border: 2px solid var(--gb-darkest);
+    z-index: 12;
+}
+
+.door::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    right: 4px;
+    width: 4px;
+    height: 4px;
+    background: var(--gb-darkest);
+    border-radius: 50%;
+}
+
+/* NPC sprites in rooms */
+.npc {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    background: var(--warm-beige);
+    border: 2px solid var(--gb-darkest);
+    z-index: 15;
+}
+
+.npc-sprite {
+    width: 100%;
+    height: 100%;
+    position: relative;
+}
+
+/* Taylor sprite */
+.taylor-sprite {
+    background: var(--warm-beige);
+}
+
+.taylor-sprite::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 6px;
+    background: var(--gb-darkest);
+}
+
+.taylor-sprite::after {
+    content: '';
+    position: absolute;
+    bottom: 2px;
+    left: 4px;
+    width: 12px;
+    height: 8px;
+    background: var(--autumn-brown);
+}
+
+/* Luke sprite */
+.luke-sprite {
+    background: var(--warm-beige);
+}
+
+.luke-sprite::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 6px;
+    background: var(--autumn-brown);
+}
+
+.luke-sprite::after {
+    content: '';
+    position: absolute;
+    bottom: 2px;
+    left: 4px;
+    width: 12px;
+    height: 8px;
+    background: var(--gb-darkest);
+}
+
+/* Jackson sprite */
+.jackson-sprite {
+    background: var(--gb-light);
+}
+
+.jackson-sprite::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 6px;
+    background: var(--autumn-brown);
+}
+
+.jackson-sprite::after {
+    content: '';
+    position: absolute;
+    bottom: 2px;
+    left: 4px;
+    width: 12px;
+    height: 8px;
+    background: var(--gb-dark);
+}
+
+/* Kirk sprite */
+.kirk-sprite {
+    background: var(--warm-beige);
+}
+
+.kirk-sprite::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 6px;
+    background: var(--autumn-orange);
+}
+
+.kirk-sprite::after {
+    content: '';
+    position: absolute;
+    bottom: 2px;
+    left: 4px;
+    width: 12px;
+    height: 8px;
+    background: var(--gb-dark);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .game-header h1 {
+        font-size: 10px;
+    }
+    
+    .dialogue-box {
+        padding: 12px;
+        min-height: 100px;
+    }
+    
+    .dialogue-portrait {
+        width: 48px;
+        height: 48px;
+    }
+    
+    .menu-box {
+        min-width: 180px;
+        padding: 12px;
+    }
+    
+    .intro-content, .victory-content {
+        padding: 24px;
+        margin: 20px;
+    }
+}

@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gilmore Girls: Apple Pie Adventure - RPG</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: #2D4A2B;
+            font-family: 'Press Start 2P', monospace;
+        }
+        
+        #game-container {
+            position: relative;
+            border: 4px solid #654321;
+            border-radius: 8px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.5);
+            background: #1A1A1A;
+        }
+        
+        #ui-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+        
+        .dialogue-box {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #1A1A1A 0%, #2D4A2B 100%);
+            border: 4px solid #654321;
+            border-radius: 8px;
+            padding: 16px;
+            color: #F5E6D3;
+            font-size: 12px;
+            line-height: 1.4;
+            box-shadow: inset 0 0 20px rgba(212, 165, 116, 0.2);
+            display: none;
+            pointer-events: auto;
+        }
+        
+        .dialogue-speaker {
+            color: #D4A574;
+            font-size: 10px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+        
+        .dialogue-choices {
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 2px solid #654321;
+        }
+        
+        .choice-option {
+            display: flex;
+            align-items: center;
+            padding: 6px 8px;
+            margin: 4px 0;
+            border: 2px solid transparent;
+            border-radius: 4px;
+            background: rgba(212, 165, 116, 0.1);
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .choice-option.selected {
+            border-color: #D4A574;
+            background: linear-gradient(135deg, #D4A574 0%, #CC7722 100%);
+            color: #1A1A1A;
+            box-shadow: 0 2px 4px rgba(212, 165, 116, 0.3);
+        }
+        
+        .choice-cursor {
+            font-size: 10px;
+            margin-right: 8px;
+            color: #CC7722;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        
+        .choice-option.selected .choice-cursor {
+            opacity: 1;
+            color: #1A1A1A;
+        }
+        
+        .choice-text {
+            font-size: 10px;
+            line-height: 1.3;
+        }
+        
+        .continue-prompt {
+            position: absolute;
+            bottom: 8px;
+            right: 16px;
+            color: #CC7722;
+            font-size: 10px;
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+        
+        .inventory-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #1A1A1A 0%, #2D4A2B 100%);
+            border: 3px solid #654321;
+            border-radius: 6px;
+            padding: 12px;
+            color: #F5E6D3;
+            font-size: 8px;
+            display: none;
+            pointer-events: auto;
+            min-width: 180px;
+        }
+        
+        .inventory-title {
+            color: #D4A574;
+            font-size: 10px;
+            margin-bottom: 10px;
+            text-align: center;
+            border-bottom: 2px solid #654321;
+            padding-bottom: 6px;
+        }
+        
+        .inventory-item {
+            display: flex;
+            align-items: center;
+            margin: 6px 0;
+            padding: 4px;
+            border: 1px solid #654321;
+            border-radius: 3px;
+        }
+        
+        .item-icon {
+            width: 12px;
+            height: 12px;
+            margin-right: 8px;
+            border: 1px solid #654321;
+        }
+        
+        .item-status.collected {
+            color: #4A7C42;
+        }
+        
+        .item-status.missing {
+            color: #A0522D;
+        }
+        
+        .controls-hint {
+            position: absolute;
+            top: 160px;
+            right: 20px;
+            color: #F5E6D3;
+            font-size: 8px;
+            background: rgba(26, 26, 26, 0.8);
+            padding: 8px;
+            border-radius: 4px;
+            border: 2px solid #654321;
+        }
+        
+        .progress-container {
+            position: absolute;
+            top: 20px;
+            right: -220px;
+            background: linear-gradient(135deg, #1A1A1A 0%, #2D4A2B 100%);
+            border: 3px solid #654321;
+            border-radius: 8px;
+            padding: 12px;
+            width: 180px;
+            pointer-events: auto;
+            color: #F5E6D3;
+        }
+        
+        .progress-title {
+            color: #D4A574;
+            font-size: 10px;
+            text-align: center;
+            margin-bottom: 8px;
+            border-bottom: 1px solid #654321;
+            padding-bottom: 4px;
+        }
+        
+        .progress-items {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .progress-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 6px;
+        }
+        
+        .progress-icon {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 2px;
+            font-size: 8px;
+            border: 2px solid #654321;
+        }
+        
+        .progress-label {
+            margin-bottom: 2px;
+            color: #F5E6D3;
+        }
+        
+        .progress-status {
+            font-size: 8px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #654321;
+            border-radius: 4px;
+            margin: 8px 0;
+            overflow: hidden;
+            border: 1px solid #D4A574;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4A7C42 0%, #D4A574 100%);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 3px;
+        }
+        
+        .progress-text {
+            text-align: center;
+            font-size: 8px;
+            color: #D4A574;
+        }
+        
+        .intro-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .intro-content {
+            background: linear-gradient(135deg, #2D4A2B 0%, #654321 100%);
+            border: 6px solid #D4A574;
+            border-radius: 12px;
+            padding: 32px;
+            max-width: 500px;
+            text-align: center;
+            color: #F5E6D3;
+            box-shadow: 0 16px 32px rgba(0,0,0,0.8);
+        }
+        
+        .intro-content h2 {
+            color: #D4A574;
+            font-size: 16px;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+        
+        .intro-text {
+            font-size: 10px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        .start-game-btn {
+            background: linear-gradient(135deg, #CC7722 0%, #A0522D 100%);
+            border: 3px solid #654321;
+            color: #F5E6D3;
+            padding: 12px 24px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 4px 4px 0px rgba(0,0,0,0.5);
+        }
+        
+        .start-game-btn:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px rgba(0,0,0,0.5);
+        }
+        
+        .victory-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .victory-content {
+            background: linear-gradient(135deg, #2D4A2B 0%, #654321 100%);
+            border: 6px solid #D4A574;
+            border-radius: 12px;
+            padding: 32px;
+            max-width: 500px;
+            text-align: center;
+            color: #F5E6D3;
+            box-shadow: 0 16px 32px rgba(0,0,0,0.8);
+        }
+        
+        .victory-content h2 {
+            color: #D4A574;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .lorelai-quote {
+            background: rgba(245, 230, 211, 0.1);
+            border: 2px solid #D4A574;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 20px 0;
+            font-style: italic;
+            color: #D4A574;
+            font-size: 9px;
+            line-height: 1.4;
+        }
+        
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div id="ui-overlay">
+            <!-- Dialogue Box -->
+            <div class="dialogue-box" id="dialogueBox">
+                <div class="dialogue-speaker" id="dialogueSpeaker"></div>
+                <div class="dialogue-text" id="dialogueText"></div>
+                <div class="dialogue-choices" id="dialogueChoices" style="display: none;">
+                    <div class="choice-option" id="choice0">
+                        <span class="choice-cursor">►</span>
+                        <span class="choice-text"></span>
+                    </div>
+                    <div class="choice-option" id="choice1">
+                        <span class="choice-cursor">►</span>
+                        <span class="choice-text"></span>
+                    </div>
+                    <div class="choice-option" id="choice2">
+                        <span class="choice-cursor">►</span>
+                        <span class="choice-text"></span>
+                    </div>
+                </div>
+                <div class="continue-prompt" id="continuePrompt">▼</div>
+            </div>
+            
+            <!-- Inventory Panel -->
+            <div class="inventory-panel" id="inventoryPanel">
+                <div class="inventory-title">Ingredients</div>
+                <div class="inventory-item">
+                    <div class="item-icon" style="background: #CC7722;"></div>
+                    <div style="flex: 1;">Apples</div>
+                    <div class="item-status missing" id="applesStatus">Missing</div>
+                </div>
+                <div class="inventory-item">
+                    <div class="item-icon" style="background: #F5E6D3;"></div>
+                    <div style="flex: 1;">Flour</div>
+                    <div class="item-status missing" id="flourStatus">Missing</div>
+                </div>
+                <div class="inventory-item">
+                    <div class="item-icon" style="background: #A0522D;"></div>
+                    <div style="flex: 1;">Cider</div>
+                    <div class="item-status missing" id="ciderStatus">Missing</div>
+                </div>
+            </div>
+            
+            <!-- Controls Hint -->
+            <div class="controls-hint">
+                Arrow Keys: Move | Space: Interact | I: Inventory
+            </div>
+            
+            <!-- Progress Bar -->
+            <div class="progress-container">
+                <div class="progress-title">Quest Progress</div>
+                <div class="progress-items">
+                    <div class="progress-item" id="progressApples">
+                        <div class="progress-icon" style="background: #CC7722;">🍎</div>
+                        <div class="progress-label">Apples</div>
+                        <div class="progress-status">❌</div>
+                    </div>
+                    <div class="progress-item" id="progressFlour">
+                        <div class="progress-icon" style="background: #F5E6D3;">🌾</div>
+                        <div class="progress-label">Flour</div>
+                        <div class="progress-status">❌</div>
+                    </div>
+                    <div class="progress-item" id="progressCider">
+                        <div class="progress-icon" style="background: #A0522D;">🥤</div>
+                        <div class="progress-label">Cider</div>
+                        <div class="progress-status">❌</div>
+                    </div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-text" id="progressText">0/3 Ingredients Collected</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Intro Modal -->
+    <div class="intro-modal" id="introModal">
+        <div class="intro-content">
+            <h2>🍂 Gilmore Girls: Apple Pie Adventure 🍂</h2>
+            <div class="intro-text">
+                <p>Help Rory gather ingredients for Lorelai's famous apple pie!</p>
+                <p>Explore the beautiful autumn Stars Hollow and collect:</p>
+                <br>
+                <p>🍎 Fresh apples from Jackson's orchard</p>
+                <p>🌾 Premium flour from Doose's Market</p>
+                <p>🥤 Apple cider from Luke's Diner</p>
+                <br>
+                <p>Walk around and press SPACE to interact with characters!</p>
+            </div>
+            <button class="start-game-btn" onclick="startGame()">Begin Adventure</button>
+        </div>
+    </div>
+    
+    <!-- Victory Modal -->
+    <div class="victory-modal" id="victoryModal">
+        <div class="victory-content">
+            <h2>🥧 Quest Complete! 🥧</h2>
+            <div class="intro-text">
+                <p>Rory has gathered all ingredients for the perfect apple pie!</p>
+                <p>The Stars Hollow Autumn Festival will be legendary!</p>
+            </div>
+            <div class="lorelai-quote">
+                "You did it, kiddo! This pie is going to be amazing - just like our Friday night dinners!"
+            </div>
+            <button class="start-game-btn" onclick="restartGame()">Play Again</button>
+        </div>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
